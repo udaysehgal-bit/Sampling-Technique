@@ -1,0 +1,82 @@
+
+
+# Number of strata
+L <- 3
+
+# Stratum weights (Nh / N)
+Wh <- c(0.3, 0.4, 0.3)
+
+# Stratum variances
+Sh2 <- c(25, 36, 16)
+Sh  <- sqrt(Sh2)
+
+# Cost and time per unit in each stratum
+ch <- c(10, 12, 8)
+th <- c(2, 3, 1)
+
+# Sampling bias per stratum (optional check)
+bh <- c(0.10, 0.05, 0.08)
+
+# Target variance of estimator
+V0 <- 1
+
+# Lagrange multiplier for time (chosen/estimated)
+lambda <- 0.5
+
+
+# -------------------------
+# PROPORTIONAL ALLOCATION
+# -------------------------
+
+n_prop <- sum(Wh * Sh2) / V0
+nh_prop <- n_prop * Wh
+
+
+# -------------------------
+# NEYMAN ALLOCATION
+# -------------------------
+
+n_neyman <- (sum(Wh * Sh))^2 / V0
+nh_neyman <- n_neyman * (Wh * Sh) / sum(Wh * Sh)
+
+
+# -------------------------
+# OPTIMIZED (COST + TIME)
+# -------------------------
+
+cost_eff <- sqrt(ch + lambda * th)
+
+n_opt <- (sum(Wh * Sh * cost_eff))^2 / V0
+nh_opt <- n_opt * (Wh * Sh / cost_eff) / sum(Wh * Sh / cost_eff)
+
+
+# -------------------------
+# BIAS CHECK
+# -------------------------
+
+total_bias <- sum(Wh * bh)
+
+
+# -------------------------
+# OUTPUT
+# -------------------------
+
+results <- list(
+  Proportional = list(
+    total_sample_size = n_prop,
+    stratum_sample_sizes = nh_prop
+  ),
+  Neyman = list(
+    total_sample_size = n_neyman,
+    stratum_sample_sizes = nh_neyman
+  ),
+  Optimized = list(
+    total_sample_size = n_opt,
+    stratum_sample_sizes = nh_opt
+  ),
+  Bias_Check = list(
+    total_bias = total_bias
+  )
+)
+
+print(results)
